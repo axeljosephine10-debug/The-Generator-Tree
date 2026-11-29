@@ -341,6 +341,7 @@ function getPointGen() {
 	if (hasUpgrade("terri", 73)) gain = gain.times("1e308")
 	if ((hasMilestone("terri", 4))) gain = gain.pow(10)
 	if ((hasMilestone("mass", 31)) && (!hasMilestone("univ", 3))) gain = gain.pow(2)
+	if ((hasMilestone('univ', 3))) gain = new Decimal("0")
 	return gain
 }
 

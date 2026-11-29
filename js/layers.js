@@ -821,16 +821,19 @@ addLayer("univ", {
         let costs = [
             new Decimal("(e^1e15)2"),
             new Decimal("(e^1e15)2"),
-            new Decimal("(e^1e15)2"), 
-            new Decimal("(e^1e15)2"), 
+            new Decimal("(e^1e15)2"),
+            new Decimal("(e^1e15)2"),
         ]
-        let currentPoints = player[this.layer].points.toNumber()
-        return costs[currentPoints]
+        let currentPoints = Math.min(player[this.layer].points.floor().toNumber(), costs.length - 1)
+        return costs[Math.max(0, currentPoints)]
     },
-    resource: "universes", 
-    baseResource: "money", 
-    baseAmount() { return player.points }, 
-    type: "static", 
+    resource: "universes",
+    baseResource: "money",
+    baseAmount() { return player.points },
+    type: "static",
+    base: new Decimal(1),
+    exponent: new Decimal(0),
+    canBuyMax: false,
     update(diff) {
         if ((player.univ.points.eq(3)) && (player.points.gt(1e10))) player.points = new Decimal(1e10)
     },
@@ -839,8 +842,7 @@ addLayer("univ", {
             player.sup.points = new Decimal(0)
             player.sup.upgrades = []
         }
-        doReset("mass", true)
-
+        layers.mass.doReset("univ")
         let overlay = document.createElement("div")
         overlay.id = "prestige-overlay"
         
@@ -1020,7 +1022,7 @@ addLayer("univ", {
             effectDescription() {
                 return "<i>You can feel the electricity from far away.</i><br>" +
                     "Nerf: Money is CAPPED at 1e10, and mass does nothing.<br>" +
-                    "Buff: <span style='color: #00f5ff;'>" + getUniverseCountdown(3, "2027-01-02T15:00:00+02:00") + "</span>"
+                    "Buff: "
             },
             done() { return player.univ.points.gte(3) },
             style() {
@@ -5075,7 +5077,7 @@ addLayer("mass", {
         return hasMilestone(this.layer, 13) ? 1 : 0
     },
     update(diff) {
-        if ((hasMilestone(this.layer, 16)) && (!hasMilestone("mass", 32))) {
+        if (hasMilestone(this.layer, 16)) {
             layers[this.layer].buyables[11].buyMax()
             layers[this.layer].buyables[12].buyMax()
             layers[this.layer].buyables[13].buyMax()
@@ -5096,19 +5098,19 @@ addLayer("mass", {
                 layers[this.layer].clickables[31].onClick()
             }
         }
-        if ((hasMilestone(this.layer, 28)) && (!hasMilestone("mass", 32))) {
+        if (hasMilestone(this.layer, 28)) {
             layers[this.layer].buyables[31].buyMax()
             layers[this.layer].buyables[32].buyMax()
             layers[this.layer].buyables[33].buyMax()
             layers[this.layer].buyables[41].buyMax()
             layers[this.layer].buyables[42].buyMax()
             layers[this.layer].buyables[43].buyMax()
-        if ((hasMilestone(this.layer, 30)) && (player.mass.tetr.lte(125))) player.mass.tetr = new Decimal(126) 
+        }
+        if ((hasMilestone(this.layer, 30)) && (player.mass.tetr.lte(125))) player.mass.tetr = new Decimal(126)
         if ((hasMilestone(this.layer, 31)) && ((player.mass.tetr.lte(542)) || (player.mass.tier.lte(590000)) || (player.mass.rank.lte(9.97e8))) && (!hasMilestone("mass", 32))) {
             player.mass.tetr = new Decimal(543)
             player.mass.tier = new Decimal(590001)
             player.mass.rank = new Decimal(9.98e8)
-        } 
         }
     },
     baseResource: "money", // Name of resource prestige is based on
@@ -5477,14 +5479,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(10)) return
+                let target = mass.div(10).log10().pow(Decimal.div(1, 1.5)).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         12: {
@@ -5546,14 +5548,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(1000)) return
+                let target = mass.div(1000).log(100).pow(Decimal.div(1, 1.6)).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         13: {
@@ -5615,14 +5617,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(100000)) return
+                let target = mass.div(100000).log(1000).pow(Decimal.div(1, 1.7)).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         21: {
@@ -5684,14 +5686,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(10000000)) return
+                let target = mass.div(10000000).log(10000).pow(Decimal.div(1, 1.8)).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         22: {
@@ -5753,14 +5755,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(1000000000)) return
+                let target = mass.div(1000000000).log(100000).pow(Decimal.div(1, 1.9)).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         23: {
@@ -5822,14 +5824,14 @@ addLayer("mass", {
             buyMax() {
                 if (!this.canAfford()) return
                 let mass = player[this.layer].points
-                let amount = getBuyableAmount(this.layer, this.id)
-                
-                while (mass.gte(this.cost(amount)) && amount.lt(1000000)) {
-                    mass = mass.sub(this.cost(amount))
-                    amount = amount.add(1)
+                if (mass.lt(100000000000)) return
+                let target = mass.div(100000000000).log(1000000).pow(0.5).floor().add(1).min(1000000)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) {
+                    let lastCost = this.cost(target.sub(1))
+                    if (mass.gte(lastCost)) player[this.layer].points = mass.sub(lastCost)
+                    setBuyableAmount(this.layer, this.id, target)
                 }
-                player[this.layer].points = mass
-                setBuyableAmount(this.layer, this.id, amount)
             }
         },
         31: {
@@ -5857,7 +5859,6 @@ addLayer("mass", {
                 let cost = formatWhole(this.cost(amount))
                 if (amount.gte(1e7)) cost = "MAX"
                 let effect = Decimal.pow(229, amount)
-
                 
                 return "amount: " + formatWhole(amount) + "<br>" +
                     "cost: " + cost + " ranks<br><br>" +
@@ -5866,22 +5867,21 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(10)) return
+                let target = currentRank.sub(9).div(5).pow(Decimal.div(1, 1.2)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         32: {
@@ -5917,22 +5917,21 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(35)) return
+                let target = currentRank.sub(34).div(8).pow(Decimal.div(1, 1.3)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         33: {
@@ -5968,22 +5967,21 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(70)) return
+                let target = currentRank.sub(69).div(12).pow(Decimal.div(1, 1.4)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         41: {
@@ -6019,22 +6017,21 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(110)) return
+                let target = currentRank.sub(109).div(15).pow(Decimal.div(1, 1.5)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         42: {
@@ -6070,22 +6067,21 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(140)) return
+                let target = currentRank.sub(139).div(20).pow(Decimal.div(1, 1.6)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         43: {
@@ -6121,26 +6117,25 @@ addLayer("mass", {
             canAfford() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return false
-                return player[this.layer].rank.gte(this.cost(getBuyableAmount(this.layer, this.id)))
+                return player[this.layer].rank.gte(this.cost(amount))
             },
             buy() {
                 let amount = getBuyableAmount(this.layer, this.id)
                 if (amount.gte(1e7)) return
-                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+                setBuyableAmount(this.layer, this.id, amount.add(1))
             },
             buyMax() {
                 if (!this.canAfford()) return
                 let currentRank = player[this.layer].rank
-                let amount = getBuyableAmount(this.layer, this.id)
-                while (currentRank.gte(this.cost(amount)) && amount.lt(1e7)) {
-                    if (amount.gte(1e7)) break;
-                    amount = amount.add(1)
-                }
-                setBuyableAmount(this.layer, this.id, amount)
+                if (currentRank.lt(210)) return
+                let target = currentRank.sub(209).div(25).pow(Decimal.div(1, 1.7)).floor().add(1).min(1e7)
+                if (target.gt(0) && currentRank.lt(this.cost(target.sub(1)))) target = target.sub(1)
+                let current = getBuyableAmount(this.layer, this.id)
+                if (target.gt(current)) setBuyableAmount(this.layer, this.id, target)
             }
         },
         51: {
-            title: "", 
+            title: "",
             unlocked() { return hasMilestone('mass', 29) },
             cost(x) {
                 return new Decimal(5)
@@ -6209,7 +6204,7 @@ addLayer("mass", {
             }
         },
         61: {
-            title: "", 
+            title: "",
             unlocked() { return player.points.gte("1e10000") },
             cost(x) {
                 return new Decimal("1e100000")
