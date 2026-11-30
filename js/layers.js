@@ -18,7 +18,7 @@ addLayer("p", {
     tooltip() { 
         return "Prestige " + formatWhole(player[this.layer].points)
     },
-    requires: new Decimal(10), // Can be a function that takes requirement increases into account
+    requires: new Decimal(0.0000001), // Can be a function that takes requirement increases into account
     resource: "prestiges", // Name of prestige currency
     baseResource: "money", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
