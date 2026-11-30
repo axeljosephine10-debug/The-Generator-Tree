@@ -1264,8 +1264,8 @@ addLayer("univ", {
             },
             challengeDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
-                if (completions == 0) return "You gain a fixed 0.01 money per second."
-                if (completions == 1) return "You gain a fixed 0.001 money per second."
+                if (completions == 0) return "You gain a fixed 1 money per second."
+                if (completions == 1) return "You gain a fixed 0.1 money per second."
                 return "You gain a fixed 0 money per second."
             },
             completionLimit() {
@@ -1314,7 +1314,7 @@ addLayer("univ", {
             },
             completionLimit: 1,
             challengeDescription: "Money doubles every second. You also don't have Absurd Generators.",
-            goalDescription: "1e100 money",
+            goalDescription: "1e10 money",
             rewardDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
                 if (completions == 0) return "Nothing yet...<br>Next: Unlock Absurd Generators, and 'The Stable? Universe Corruption' challenge."
@@ -1345,10 +1345,10 @@ addLayer("univ", {
             },
             challengeDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
-                if (completions == 0) return "Money gain ^0.5."
-                if (completions == 1) return "Money gain ^0.25."
-                if (completions == 2) return "Money gain ^0.125."
-                if (completions == 3) return "Money gain ^0.0625."
+                if (completions == 0) return "Money gain ^100."
+                if (completions == 1) return "Money gain ^10."
+                if (completions == 2) return "Money gain ^2."
+                if (completions == 3) return "Money gain ^0.30."
                 return "Money gain ^0."
             },
             rewardDescription() {
@@ -1449,7 +1449,7 @@ addLayer("univ", {
                 if (hasUpgrade('abs', 52)) {
                     cap = cap.pow("50")
                 }
-                return "Money gain is capped at " + format(cap) + " (cap is x1,000 each completion). x1.01 money gain per second. Oh yeah, you also don't have Absurd Generators."
+                return "Money gain is capped at " + format(cap) + " (cap is x1e1000 each completion). x1e10000 money gain per second. Oh yeah, you also don't have Absurd Generators."
             },
             goalDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
@@ -1591,9 +1591,9 @@ addLayer("univ", {
             },
             goalDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
-                if (completions == 0) return "1e50 money"
-                if (completions == 1) return "1e34 money"
-                return "1e18 money"
+                if (completions == 0) return "1e10 money"
+                if (completions == 1) return "1e4 money"
+                return "100 money"
             },
             rewardDescription() {
                 let completions = player[this.layer].challenges[this.id] || 0
@@ -1658,7 +1658,7 @@ addLayer("terri", {
     baseResource: "money", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 1, // Prestige currency exponent
+    exponent: 0.0001, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         mult = mult.mul(player.terri.prestige.add(1)).pow(2)
@@ -3373,7 +3373,7 @@ addLayer("sup", {
         11: {
             title: "The Timewall Tree- wait, that's taken?",
             description: "Welcome back! x1e500,000,000 money. It's a style, of sorts.",
-            cost: new Decimal("1800"),
+            cost: new Decimal("10"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3381,7 +3381,7 @@ addLayer("sup", {
         12: {
             title: "Is this hardcap preventing us?",
             description: "^^5 money. Don't worry, this is the biggest you'll see for now.",
-            cost: new Decimal("1e500000003"),
+            cost: new Decimal("1e400000000"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3389,7 +3389,7 @@ addLayer("sup", {
         13: {
             title: "Break Infinity",
             description: "Unlock... something? (the hardcap is gone.)",
-            cost: new Decimal("(e^6)2"),
+            cost: new Decimal("(e^5)2"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3402,7 +3402,7 @@ addLayer("sup", {
         21: {
             title: "It is part of life.",
             description: "Unlock the [REDACTED]",
-            cost: new Decimal("(e^1e15)2"),
+            cost: new Decimal("(e^1e4)2"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3460,14 +3460,14 @@ addLayer("abs", {
         11: {
             title: "Full Loop",
             description: "x2 money, one more time.",
-            cost: new Decimal("2"),
+            cost: new Decimal("1"),
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
         },
         12: {
             title: "Challenging",
             description: "Unlock another Stable? challenge.",
-            cost: new Decimal("3"),
+            cost: new Decimal("2"),
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
         },
@@ -3477,7 +3477,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[22] || 0
                 return "Multiply money gain based on your Stable? Black Hole challenge completions. Currently: x" + format(Decimal.pow(3, completions))
             },
-            cost: new Decimal("2500"),
+            cost: new Decimal("300"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3491,7 +3491,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[22] || 0
                 return "Multiply money gain based on your Stable? Black Hole challenge completions, but this is stronger. Currently: x" + format(Decimal.pow(5, completions))
             },
-            cost: new Decimal("25000"),
+            cost: new Decimal("500"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3505,7 +3505,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[22] || 0
                 return "Multiply money gain based on your Stable? Black Hole challenge completions, but this is the strongest. Currently: x" + format(Decimal.pow(10, completions))
             },
-            cost: new Decimal("10e6"),
+            cost: new Decimal("10000"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3519,7 +3519,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[21] || 1
                 return "Multiply money cap in Stable? Black Hole based on your Stable? Universe Corruption challenge completions, but this upgrade thinks that the boost is always at a minimum of 1 completion's effect. Currently: x" + format(Decimal.pow(2500, completions))
             },
-            cost: new Decimal("4"),
+            cost: new Decimal("3"),
             unlocked() { return player.univ.challenges[22] >= 3 },
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
@@ -3530,7 +3530,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[21] || 1
                 return "Multiply money cap in Stable? Black Hole based on your Stable? Universe Corruption challenge completions, but better. Currently: x" + format(Decimal.pow(25000, completions))
             },
-            cost: new Decimal("1e14"),
+            cost: new Decimal("1e7"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3544,7 +3544,7 @@ addLayer("abs", {
                 let completions = player.univ.challenges[21] || 1
                 return "Multiply money cap in Stable? Black Hole based on your Stable? Universe Corruption challenge completions, but it's like REALLY good. Currently: x" + format(Decimal.pow(250000, completions))
             },
-            cost: new Decimal("1e18"),
+            cost: new Decimal("1e10"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3555,7 +3555,7 @@ addLayer("abs", {
         31: {
             title: "Pretty cool, right?",
             description: "x1e10 money cap in black hole.",
-            cost: new Decimal("5"),
+            cost: new Decimal("4"),
             unlocked() { return player.univ.challenges[22] >= 8 },
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
@@ -3563,7 +3563,7 @@ addLayer("abs", {
         32: {
             title: "Repeat",
             description: "Same as last upgrade.",
-            cost: new Decimal("1e26"),
+            cost: new Decimal("1e20"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3574,7 +3574,7 @@ addLayer("abs", {
         33: {
             title: "Repeated",
             description: "Same as last upgrade.",
-            cost: new Decimal("1e30"),
+            cost: new Decimal("1e23"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3585,7 +3585,7 @@ addLayer("abs", {
         34: {
             title: "Repeating",
             description: "Same as last upgrade, but twice.",
-            cost: new Decimal("2e34"),
+            cost: new Decimal("2e29"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3596,7 +3596,7 @@ addLayer("abs", {
         41: {
             title: "Infinite Repeating",
             description: "Same as last upgrade, but thrice.",
-            cost: new Decimal("6"),
+            cost: new Decimal("5"),
             unlocked() { return player.univ.challenges[22] >= 16 },
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
@@ -3604,7 +3604,7 @@ addLayer("abs", {
         42: {
             title: "Eternal Repeating",
             description: "Same as last upgrade, but tenfold.",
-            cost: new Decimal("1e45"),
+            cost: new Decimal("1e30"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3615,7 +3615,7 @@ addLayer("abs", {
         43: {
             title: "Can you repeat?",
             description: "Same as last upgrade, but hundredfold. Also, Black Hole's cap is instantly reached.",
-            cost: new Decimal("1e61"),
+            cost: new Decimal("1e20"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3626,7 +3626,7 @@ addLayer("abs", {
         44: {
             title: "I am a repeater. Help.",
             description: "Same as last upgrade, but thousandfold.",
-            cost: new Decimal("2e65"),
+            cost: new Decimal("2e40"),
             currencyInternalName: "points",
             currencyLocation() { return player },
             currencyDisplayName: "money",
@@ -3637,7 +3637,7 @@ addLayer("abs", {
         51: {
             title: "Repeating.",
             description: "x1e10,000,000 money cap in Black Hole.",
-            cost: new Decimal("7"),
+            cost: new Decimal("5"),
             unlocked() { return player.univ.challenges[22] >= 29 },
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
@@ -3645,7 +3645,7 @@ addLayer("abs", {
         52: {
             title: "...",
             description: "^50 money cap in Black Hole.",
-            cost: new Decimal("3200"),
+            cost: new Decimal("1"),
             unlocked() { return player.univ.challenges[22] >= 34 },
             canAfford() { return player[this.layer].points.gte(this.cost) },
             pay() {}
@@ -3687,7 +3687,7 @@ addLayer("ult", {
     baseResource: "money", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 9,
+    exponent: 0.001,
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         return mult
@@ -3767,7 +3767,7 @@ addLayer("dia", {
     baseResource: "money", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 2, // Prestige currency exponent
+    exponent: 0.0001, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         return mult
